@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>全行业人格适配性测评</title>
+    <style>
+        :root { --primary: #1976d2; --bg: #f4f7f9; --gray: #94a3b8; --sky: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); --accent: #ff9800; }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: #333; display: flex; justify-content: center; min-height: 100vh; padding: 15px; transition: background 0.5s ease; }
+        body.quiz-active { background: var(--sky); }
+        .card { background: #fff; width: 100%; max-width: 520px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); padding: 25px; align-self: center; position: relative; }
+        .text-center { text-align: center; }
+        .honor-badge { background: var(--accent); color: #fff; padding: 8px 20px; border-radius: 50px; display: inline-block; font-weight: 800; font-size: 18px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(255,152,0,0.3); }
+        .intro-box { margin: 20px 0; text-align: justify; line-height: 1.8; font-size: 14px; color: #555; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #edf2f7; }
+        .btn { border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 15px; }
+        .btn-main { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(25,118,210,0.3); padding: 15px; }
+        .btn-opt { width: 100%; padding: 12px 20px; background: #fff; border: 1px solid #e2e8f0; text-align: left; margin-bottom: 12px; line-height: 1.4; }
+        .btn-opt.active { background: #f0f7ff; border-color: var(--primary); color: var(--primary); font-weight: 700; }
+        .nav-group { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-prev { flex: 1; background: var(--gray); color: #fff; padding: 15px; }
+        .btn-next { flex: 3; background: var(--primary); color: #fff; padding: 15px; }
+        .progress-container { height: 4px; background: rgba(0,0,0,0.05); border-radius: 2px; margin-bottom: 25px; }
+        .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: 0.3s; }
+        .radar-box { width: 100%; height: 320px; margin: 10px 0; }
+        .res-card { background: #fdfdfd; border: 1px solid #eee; border-radius: 12px; padding: 18px; margin-bottom: 15px; text-align: left; }
+        .res-card h4 { color: var(--primary); border-left: 4px solid var(--primary); padding-left: 10px; margin-bottom: 10px; font-size: 15px; }
+        .res-card p { font-size: 13.5px; color: #475569; line-height: 1.8; text-align: justify; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="main-card">
+    <div id="p-start" class="text-center">
+        <h2 style="color:var(--primary); font-size:24px; margin-bottom:10px;">全行业人格适配测评 📊</h2>
+        <div class="intro-box">
+            本测试基于 <strong>卡特尔 16PF 模型</strong>。旨在为职场人提供全行业就业参考，同时兼顾艺术创作、演艺、策展等专项需求。<br><br>
+            请 <strong>诚实作答</strong>。每个问题仅选 1 个最符合的选项。<br><br>
+            <small>💡 测试共 38 题，结果包含【核心勋章】与【沉浸式特质分析报告】。</small>
+        </div>
+        <button class="btn btn-main" style="width:100%" onclick="initTest()">🚀 立即开始</button>
+    </div>
+
+    <div id="p-quiz" class="hidden">
+        <div class="progress-container"><div class="progress-bar" id="bar"></div></div>
+        <p id="q-num" style="font-size:11px; color:var(--gray); margin-bottom:8px; font-weight:bold;"></p>
+        <h3 id="q-title" style="margin-bottom:20px; line-height:1.6; font-size:17px; color:#1e293b; min-height: 3em;"></h3>
+        <div id="options"></div>
+        <div class="nav-group">
+            <button id="prev-btn" class="btn btn-prev" onclick="goPrev()">上一题</button>
+            <button id="next-btn" class="btn btn-next" onclick="goNext()" disabled>下一题</button>
+        </div>
+    </div>
+
+    <div id="p-res" class="hidden">
+        <div class="text-center">
+            <div id="honor-tag" class="honor-badge">正在生成核心勋章...</div>
+            <p style="font-size:12px; color:var(--gray); margin-bottom:15px;">您的专属全行业人格适配分析报告</p>
+        </div>
+        <div id="chart" class="radar-box"></div>
+        
+        <div class="res-card" style="background: #fcfdfe; border: 1px solid #e2e8f0;">
+            <h4>🔍 深度人格特质画像</h4>
+            <p id="full-analysis-text"></p>
+        </div>
+
+        <div id="job-recommend">
+            <div class="res-card">
+                <h4>💼 通用职场核心适配</h4>
+                <p id="job-general"></p>
+            </div>
+            <div class="res-card">
+                <h4>🎨 艺术 / 文艺专项适配</h4>
+                <p id="job-art"></p>
+            </div>
+        </div>
+
+        <button class="btn btn-main" style="width:100%; margin-top:10px;" id="save-btn" onclick="takeScreenshot()">💾 保存完整测评截图</button>
+        <button class="btn" style="width:100%; background:transparent; color:var(--gray); margin-top:10px; font-size:13px;" onclick="location.reload()">🔄 重新测试</button>
+    </div>
+</div>
+
+<script>
+    function loadJS(src) { return new Promise(res => { const s = document.createElement('script'); s.src = src; s.onload = res; document.head.appendChild(s); }); }
+
+    // 整合评语库
+    const TRAIT_DATA = {
+        "人际协作": {
+            low: "在社交互动中，你更倾向于保持独立思考，这使你在独立创作时能免受外界干扰，非常适合深耕个人作品。",
+            mid: "你能够平衡独立钻研与团队协作，这种灵活性让你能无缝适配大多数艺术团队的场景。",
+            high: "你具备极佳的社交敏锐度，在台前能产生强烈共振，幕后拥有极强统筹力，是天生的艺术管理人才。"
+        },
+        "认知创意": {
+            low: "你的风格稳定扎实，对传统技法有深厚理解，在写实类艺术或传统工艺领域极具匠心。",
+            mid: "你兼具灵感与执行力，既能产出新颖创意也能保证商业落地，适配多数设计需求。",
+            high: "你拥有敏锐的灵感捕捉能力，风格独树一帜，特别适合先锋艺术探索或原创创意策划。"
+        },
+        "情绪抗压": {
+            low: "你对情绪有细腻的捕捉力，这种敏感赋予了作品深厚的情感张力，是情感类艺术的灵魂。",
+            mid: "你具备平稳的心理素质，能从容应对常规创作压力，是文艺编辑或艺术岗位的稳定核心。",
+            high: "你拥有极强的心理韧性，即便在聚光灯下的高压舞台也能稳定发挥，是职业演员或大项目领头人。"
+        },
+        "主导执行": {
+            low: "你是一位极佳的辅助者，执行力强配合度高，能完美辅助核心创作者将愿景变为现实。",
+            mid: "你既能独立承担重任也乐于协作，这种多面性让你在通用的艺术岗位上游刃有余。",
+            high: "你天生具备掌控大局的潜质，能主导作品从0到1落地，是导演、策展人的理想雏形。"
+        },
+        "创新适应": {
+            low: "你秉持严谨的创作态度，倾向于在熟悉领域深耕，在非遗传承或修复等领域更具深度。",
+            mid: "你拥抱适度变革，能紧跟行业脉搏，在新媒体艺术或常规创作中保持竞争力。",
+            high: "你天生反感陈规，拥有极强跨界创新能力，在数字艺术、跨界联名等赛道往往能开辟先河。"
+        },
+        "责任落地": {
+            low: "你擅长在短期艺术项目中爆发，即兴创作力强，能根据环境变化灵活调整策略。",
+            mid: "你行事踏实可靠，是保证项目进度与质量的中坚力量，在文艺岗位中极受信赖。",
+            high: "你对作品完成度有执着追求，极强的毅力支撑你完成长篇大作，是专业从业者的典范。"
+        },
+        "共情处事": {
+            low: "你倾向于用理性视角审视创作，情感表达内敛精准，更适合技术驱动型艺术岗位。",
+            mid: "你兼顾技术难度与观众情感诉求，作品受众面广，在教育或大众文艺领域潜力巨大。",
+            high: "你拥有极强的情感共鸣力，作品极具感染力能直抵人心，在艺术疗愈领域能发挥巨大价值。"
+        },
+        "理性思辨": {
+            low: "你待人真诚乐于信任，能为团队营造融洽氛围，是协作型创作中不可或缺的润滑剂。",
+            mid: "你能在感性创作与理性规范间找到平衡，这种客观视角让你在艺术幕后表现专业。",
+            high: "你具备出色风险规避与细节把控力，能精准定位瑕疵，是制片质控的职业守门人。"
+        }
+    };
+
+    const JOB_LOGIC = {
+        general: [
+            { id: "tech", name: "技术 / 实操类", dims: ["认知创意", "责任落地"], jobs: "程序员、工程师、医生、律师、技术研发、传统工艺" },
+            { id: "manage", name: "管理 / 统筹类", dims: ["人际协作", "主导执行"], jobs: "部门主管、项目经理、剧组统筹、艺术总监、企业管理" },
+            { id: "comm", name: "沟通 / 服务类", dims: ["人际协作", "共情处事"], jobs: "商务、HR、客户服务、公关、教师、艺术教育" }
+        ],
+        art: [
+            { id: "create", name: "原创创作类", dims: ["认知创意", "创新适应", "责任落地"], jobs: "小说家、独立音乐人、插画师、油画家、实验艺术家" },
+            { id: "stage", name: "台前表演类", dims: ["人际协作", "情绪抗压", "共情处事"], jobs: "话剧演员、影视演员、主持人、歌手、舞台剧舞者" },
+            { id: "behind", name: "幕后制作 / 策划类", dims: ["主导执行", "理性思辨", "创新适应"], jobs: "导演、编剧、策展人、制片人、艺术项目策划" },
+            { id: "cross", name: "文艺跨界类", dims: ["创新适应", "认知创意", "人际协作"], jobs: "文创产品设计、数字艺术创作者、艺术运营、文艺编辑" }
+        ]
+    };
+
+    const QUESTIONS = [
+        {t:"我喜欢在人群中大胆表达自己的观点", d:"人际协作", type:"forward"},
+        {t:"面对突发状况，我通常能保持冷静", d:"情绪抗压", type:"forward"},
+        {t:"我更喜欢按部就班的工作，而不是频繁变动", d:"创新适应", type:"reverse"},
+        {t:"我能敏锐地察觉到身边人的情绪变化", d:"共情处事", type:"forward"},
+        {t:"在团队中，我倾向于领导他人而非被领导", d:"主导执行", type:"forward"},
+        {t:"我非常注重细节，无法忍受哪怕细微的差错", d:"责任落地", type:"forward"},
+        {t:"我喜欢思考抽象的概念和理论问题", d:"认知创意", type:"forward"},
+        {t:"做决定时，我更依赖逻辑分析而非直觉", d:"理性思辨", type:"forward"},
+        {t:"在社交场合，我通常是被动等待别人来打招呼", d:"人际协作", type:"reverse"},
+        {t:"压力大时，我容易感到焦躁或难以入眠", d:"情绪抗压", type:"reverse"},
+        {t:"我热衷于尝试新奇的事物，即便有风险", d:"创新适应", type:"forward"},
+        {t:"我很难拒绝别人的请求，即使这会让自己为难", d:"共情处事", type:"forward"},
+        {t:"我习惯制定详细的计划并严格执行", d:"主导执行", type:"forward"},
+        {t:"完成任务时，我往往追求速度而非极致的精准", d:"责任落地", type:"reverse"},
+        {t:"我对艺术、文学或哲学有浓厚的兴趣", d:"认知创意", type:"forward"},
+        {t:"即使在激烈的争论中，我也会坚持事实而非情感", d:"理性思辨", type:"forward"},
+        {t:"我享受成为聚会或活动的关注焦点", d:"人际协作", type:"forward"},
+        {t:"当计划被打乱时，我会感到非常沮丧", d:"情绪抗压", type:"reverse"},
+        {t:"我不喜欢打破常规，认为传统的方法更可靠", d:"创新适应", type:"reverse"},
+        {t:"我经常能站在别人的角度理解他们的痛苦", d:"共情处事", type:"forward"},
+        {t:"在小组讨论中，我通常是最后发表意见的人", d:"主导执行", type:"reverse"},
+        {t:"我做事有条不紊，办公桌总是整洁的", d:"责任落地", type:"forward"},
+        {t:"我喜欢动手拆解东西以了解其工作原理", d:"认知创意", type:"forward"},
+        {t:"我倾向于客观公正地评价一个人，不带个人感情", d:"理性思辨", type:"forward"},
+        {t:"与人沟通时，我更看重效率而非委婉的措辞", d:"人际协作", type:"forward"},
+        {t:"我很少对自己尚未做过的事情感到担忧", d:"情绪抗压", type:"forward"},
+        {t:"我经常产生一些别人觉得古怪但有趣的念头", d:"创新适应", type:"forward"},
+        {t:"我比较理性，很少会被感人的电影或故事打动", d:"共情处事", type:"reverse"},
+        {t:"我喜欢掌握事情的控制权", d:"主导执行", type:"forward"},
+        {t:"我有时会为了整体进度而忽略一些小瑕疵", d:"责任落地", type:"reverse"},
+        {t:"我喜欢独自思考，而不是参与集体头脑风暴", d:"认知创意", type:"reverse"},
+        {t:"我善于从复杂的数据中发现规律", d:"理性思辨", type:"forward"},
+        {t:"在一个新环境中，我能迅速和陌生人打成一片", d:"人际协作", type:"forward"},
+        {t:"即使被批评，我也能迅速调整好心态", d:"情绪抗压", type:"forward"},
+        {t:"我更喜欢固定的工作节奏，不喜欢惊喜", d:"创新适应", type:"reverse"},
+        {t:"我会因为同情心而改变原本公平的决定", d:"共情处事", type:"forward"},
+        {t:"我更倾向于作为支持者，而不是决策者", d:"主导执行", type:"reverse"},
+        {t:"我会反复检查文件，确保没有任何错别字", d:"责任落地", type:"forward"}
+    ];
+
+    let cur = 0;
+    let answers = new Array(38).fill(null);
+
+    function initTest() {
+        document.body.classList.add('quiz-active');
+        showPage('p-quiz');
+        renderQuestion();
+        // 预加载 echarts 保证速度
+        loadJS('https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js');
+    }
+
+    function renderQuestion() {
+        const q = QUESTIONS[cur];
+        document.getElementById('q-num').innerText = `ASSESSMENT - ${cur + 1}/38`;
+        document.getElementById('q-title').innerText = q.t;
+        document.getElementById('bar').style.width = `${((cur + 1) / 38) * 100}%`;
+        const opts = ["非常不符合", "不太符合", "一般", "比较符合", "非常符合"];
+        document.getElementById('options').innerHTML = opts.map((t, i) => `
+            <button class="btn btn-opt ${answers[cur] === i + 1 ? 'active' : ''}" onclick="selectOpt(${i + 1})">${t}</button>
+        `).join('');
+        document.getElementById('prev-btn').style.visibility = cur === 0 ? 'hidden' : 'visible';
+        document.getElementById('next-btn').disabled = answers[cur] === null;
+        document.getElementById('next-btn').innerText = cur === 37 ? "查看深度报告" : "下一题";
+    }
+
+    function selectOpt(val) {
+        answers[cur] = val;
+        renderQuestion();
+        setTimeout(() => { if(cur < 37) goNext(); }, 250);
+    }
+
+    function goNext() {
+        if (answers[cur] === null) return;
+        if (cur < 37) { cur++; renderQuestion(); } else { calculateResult(); }
+    }
+
+    function goPrev() { if (cur > 0) { cur--; renderQuestion(); } }
+
+    async function calculateResult() {
+        document.body.classList.remove('quiz-active');
+        showPage('p-res');
+        const sc = {};
+        QUESTIONS.forEach((q, i) => {
+            const s = q.type === 'forward' ? answers[i] : (6 - answers[i]);
+            sc[q.d] = (sc[q.d] || 0) + s;
+        });
+
+        // 勋章
+        const sorted = Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+        const topDim = sorted[0][0];
+        const badges = {
+            "人际协作":"天然的外交官", "认知创意":"灵感捕手", "情绪抗压":"定海神针", 
+            "主导执行":"铁血统帅", "创新适应":"无界探索者", "责任落地":"细节终结者",
+            "共情处事":"灵魂共鸣者", "理性思辨":"首席风控官"
+        };
+        document.getElementById('honor-tag').innerText = `✨ ${badges[topDim] || "核心适配者"}`;
+
+        // 评语整合
+        let fullStory = "";
+        for (let dim in TRAIT_DATA) {
+            let score = sc[dim];
+            let level = (score <= 11) ? 'low' : (score >= 19 ? 'high' : 'mid');
+            fullStory += TRAIT_DATA[dim][level] + " ";
+        }
+        document.getElementById('full-analysis-text').innerText = fullStory;
+
+        // 职业匹配
+        const findBestJobs = (type) => {
+            let best = JOB_LOGIC[type][0]; let maxS = 0;
+            JOB_LOGIC[type].forEach(item => {
+                let sum = 0; item.dims.forEach(d => sum += sc[d]);
+                if(sum > maxS) { maxS = sum; best = item; }
+            });
+            return `<strong>${best.name}：</strong>${best.jobs}`;
+        };
+        document.getElementById('job-general').innerHTML = findBestJobs('general');
+        document.getElementById('job-art').innerHTML = findBestJobs('art');
+
+        // 图表
+        if (!window.echarts) await loadJS('https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js');
+        const chart = echarts.init(document.getElementById('chart'));
+        chart.setOption({
+            radar: { indicator: Object.keys(sc).map(d => ({ name: d, max: 25 })), axisName: { color: '#1976d2', fontWeight: 'bold'} },
+            series: [{ type: 'radar', data: [{ value: Object.values(sc), areaStyle: { color: 'rgba(25,118,210,0.1)' }, lineStyle: { color: '#1976d2' } }] }]
+        });
+    }
+
+    async function takeScreenshot() {
+        const b = document.getElementById('save-btn'); b.innerText = "正在生成截图...";
+        if (!window.html2canvas) await loadJS('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+        setTimeout(() => {
+            html2canvas(document.getElementById('main-card'), { scale: 2, useCORS: true, backgroundColor: '#f4f7f9' }).then(c => {
+                const l = document.createElement('a'); l.download = `测评报告.png`; l.href = c.toDataURL(); l.click();
+                b.innerText = "💾 保存完整测评截图";
+            });
+        }, 300);
+    }
+
+    function showPage(id) {
+        ['p-start', 'p-quiz', 'p-res'].forEach(p => document.getElementById(p).classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+    }
+</script>
+</body>
+</html>
